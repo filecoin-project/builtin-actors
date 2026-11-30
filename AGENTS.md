@@ -30,7 +30,7 @@ A release is the version-bump PR: merging it builds `builtin-actors-<network>.ca
 
 ## Actors
 
-- Singletons live at fixed ID addresses (`runtime/src/builtin/singletons.rs`). Code addresses them by constant. Miners, multisigs and payment channels are created through init `Exec`, EVM contracts through the EAM, and accounts and placeholders by the FVM on first send to a new f1, f3 or f410 address. A placeholder becomes an ethaccount when it first sends a message.
+- Singletons live at fixed ID addresses (`runtime/src/builtin/singletons.rs`). Code addresses them by constant. Miners and multisigs are created through init `Exec`, EVM contracts through the EAM, and accounts and placeholders by the FVM on first send to a new f1, f3 or f410 address. A placeholder becomes an ethaccount when it first sends a message.
 - Actor type numbers follow the order of `ACTORS` in `build.rs`, which must match `vm_api::builtin::Type` and the FVM's numbering. Adding, removing or reordering an actor renumbers types.
 - Actors don't depend on each other's crates. A caller mirrors the callee's method numbers and params in its own `ext.rs`, so changing a method means updating every `ext.rs` that calls it.
 
