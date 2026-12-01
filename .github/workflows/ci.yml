@@ -29,7 +29,15 @@ jobs:
       run: make check
 
   test:
-    runs-on: ${{ fromJSON(github.repository == 'filecoin-project/builtin-actors' && '["self-hosted", "linux", "x64", "4xlarge"]' || '"ubuntu-latest"') }}
+    runs-on: >-
+      ${{
+        github.repository == 'filecoin-project/builtin-actors' &&
+        format(
+          'runs-on={0}-{1}-builtin-actors-test/env=production/cpu=16/ram=32/family=c6a+c7a/image=ubuntu24-full-x64/volume=64gb:gp3',
+          github.run_id,
+          github.run_attempt
+        ) || 'ubuntu-latest'
+      }}
     steps:
     - name: Checking out
       uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
