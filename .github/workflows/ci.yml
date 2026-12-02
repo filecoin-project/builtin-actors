@@ -48,7 +48,7 @@ jobs:
       ${{
         github.repository == 'filecoin-project/builtin-actors' &&
         format(
-          'runs-on={0}-{1}-builtin-actors-test/env=production/cpu=4/ram=8/family=c7a.xlarge/image=ubuntu24-full-x64/volume=64gb:gp3',
+          'runs-on={0}-{1}-builtin-actors-test/env=production/cpu=4/ram=8/family=c5.xlarge/image=ubuntu24-full-x64/volume=64gb:gp3',
           github.run_id,
           github.run_attempt
         ) || 'ubuntu-latest'
