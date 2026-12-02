@@ -43,11 +43,12 @@ jobs:
       run: make check
 
   test:
+    # Upstream runs, including PRs from forks, use RunsOn. Runs inside forks use ubuntu-latest.
     runs-on: >-
       ${{
         github.repository == 'filecoin-project/builtin-actors' &&
         format(
-          'runs-on={0}-{1}-builtin-actors-test/env=production/cpu=16/ram=32/family=c6a+c7a/image=ubuntu24-full-x64/volume=64gb:gp3',
+          'runs-on={0}-{1}-builtin-actors-test/env=production/cpu=8/ram=16/family=c6a+c7a/image=ubuntu24-full-x64/volume=64gb:gp3',
           github.run_id,
           github.run_attempt
         ) || 'ubuntu-latest'
