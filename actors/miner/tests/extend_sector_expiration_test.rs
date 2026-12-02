@@ -290,7 +290,7 @@ fn rejects_extension_past_max_for_seal_proof() {
 /// FIP-0119 test cases: a sector at the old five-year ceiling can be extended under the new ten-year one, reaching it takes at least two extensions, and the sector can end exactly on it.
 #[test]
 fn extends_v1p1_sector_to_ten_year_lifetime() {
-    let (mut h, rt) = setup_with_proof(RegisteredSealProof::StackedDRG2KiBV1P1);
+    let (mut h, rt) = setup_with_proof(RegisteredSealProof::StackedDRG32GiBV1P1);
     let sector = commit_sector(&mut h, &rt);
     h.advance_and_submit_posts(&rt, std::slice::from_ref(&sector));
     let max_expiration = sector.activation + 10 * EPOCHS_IN_YEAR;
@@ -315,7 +315,7 @@ fn extends_v1p1_sector_to_ten_year_lifetime() {
 /// FIP-0119 test case: an extension one epoch past `activation + 10 * EPOCHS_IN_YEAR` is rejected.
 #[test]
 fn rejects_v1p1_extension_past_ten_year_lifetime() {
-    let (mut h, rt) = setup_with_proof(RegisteredSealProof::StackedDRG2KiBV1P1);
+    let (mut h, rt) = setup_with_proof(RegisteredSealProof::StackedDRG32GiBV1P1);
     let sector = commit_sector(&mut h, &rt);
     h.advance_and_submit_posts(&rt, std::slice::from_ref(&sector));
     let max_expiration = sector.activation + 10 * EPOCHS_IN_YEAR;

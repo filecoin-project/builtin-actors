@@ -1030,7 +1030,7 @@ fn rejects_out_of_range_expirations() {
 /// FIP-0119 test case: an expiration set through `UpgradeSectorQuality` is bounded by the same ten-year ceiling as `ExtendSectorExpiration2`.
 #[test]
 fn upgrade_bounds_v1p1_sector_at_ten_year_lifetime() {
-    let (mut h, rt) = setup_with_proof(RegisteredSealProof::StackedDRG2KiBV1P1);
+    let (mut h, rt) = setup_with_proof(RegisteredSealProof::StackedDRG32GiBV1P1);
     let legacy = commit_legacy_cc_sector(&mut h, &rt);
     let max_expiration = legacy.activation + 10 * EPOCHS_IN_YEAR;
     h.rewrite_sectors(&rt, &[legacy.sector_number], |s| s.expiration = max_expiration - 1);
