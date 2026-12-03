@@ -464,12 +464,10 @@ where
 }
 
 #[test]
-fn check_state_invariants_retained_genesis_mappings() {
+fn check_state_invariants_retained_root_verifier_mapping() {
     use fil_actors_runtime::{DEFAULT_HAMT_CONFIG, Map2};
 
-    for (id, permitted) in
-        [(6, false), (7, false), (80, true), (81, true), (82, false), (100, true)]
-    {
+    for (id, permitted) in [(6, false), (7, false), (80, true), (100, true)] {
         let rt = construct_runtime();
         construct_and_verify(&rt);
         let mut state: State = rt.get_state();

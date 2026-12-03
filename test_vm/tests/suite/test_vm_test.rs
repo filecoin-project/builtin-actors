@@ -1,10 +1,10 @@
 use fil_actor_account::State as AccountState;
 use fil_actor_reward::{Method as RewardMethod, SetWeightRecordsParams, State as RewardState};
 use fil_actors_integration_tests::util::{assert_invariants, check_invariants};
-use fil_actors_runtime::REWARD_ACTOR_ADDR;
 use fil_actors_runtime::runtime::{EMPTY_ARR_CID, Policy};
 use fil_actors_runtime::test_blockstores::MemoryBlockstore;
 use fil_actors_runtime::test_utils::{ACCOUNT_ACTOR_CODE_ID, PAYCH_ACTOR_CODE_ID};
+use fil_actors_runtime::{BURNT_FUNDS_ACTOR_ADDR, REWARD_ACTOR_ADDR};
 use fvm_shared::METHOD_SEND;
 use fvm_shared::address::Address;
 use fvm_shared::econ::TokenAmount;
@@ -164,8 +164,7 @@ fn retired_actors_are_absent() {
         assert!(v.actor(&address).is_none());
     }
 
-    // The burnt-funds actor must still exist.
-    assert!(v.actor(&Address::new_id(99)).is_some());
+    assert!(v.actor(&BURNT_FUNDS_ACTOR_ADDR).is_some());
 
     assert_invariants(&v, &Policy::default(), None);
 }

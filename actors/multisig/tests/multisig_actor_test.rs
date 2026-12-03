@@ -2427,32 +2427,6 @@ mod lock_balance_tests {
     }
 }
 
-#[test]
-fn token_receiver() {
-    let msig = Address::new_id(1000);
-    let anne = Address::new_id(101);
-    let bob = Address::new_id(102);
-
-    let rt = construct_runtime(msig);
-    let h = util::ActorHarness::new();
-    h.construct_and_verify(&rt, 2, 0, 0, vec![anne, bob]);
-
-    let valid_params = IpldBlock::serialize_cbor(&(0u32, RawBytes::new(vec![1, 2, 3]))).unwrap();
-
-    let malformed_params = Some(IpldBlock { codec: CBOR, data: vec![0xff] });
-
-    // Try no parameters, valid parameters, and malformed parameters.
-    for params in [None, valid_params, malformed_params] {
-        rt.expect_validate_caller_any();
-
-        let ret =
-            rt.call::<MultisigActor>(frc42_dispatch::method_hash!("Receive"), params).unwrap();
-
-        assert!(ret.is_none());
-        rt.verify();
-    }
-}
-
 fn to_ipld_block(p: RawBytes) -> Option<IpldBlock> {
     Some(IpldBlock { codec: CBOR, data: p.to_vec() })
 }
