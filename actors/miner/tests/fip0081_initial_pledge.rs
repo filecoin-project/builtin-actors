@@ -57,3 +57,19 @@ fn initial_pledge_for_power_fip0081(
     );
     assert_eq!(expected, initial_pledge);
 }
+
+// The original FIP-0081 post-ramp inputs must still give the same pledge to the attoFIL.
+#[test]
+fn initial_pledge_post_ramp() {
+    let initial_pledge = initial_pledge_for_power(
+        &StoragePower::from(SECTOR_POWER),
+        &StoragePower::from(1u64 << 37),
+        &FilterEstimate::new(zero(), zero()),
+        &FilterEstimate::new((1u64 << 10).into(), (1u64 << 10).into()),
+        &TokenAmount::from_whole(1),
+    );
+    assert_eq!(
+        TokenAmount::from_atto(1) + TokenAmount::from_whole(1950).div_floor(10000),
+        initial_pledge
+    );
+}
