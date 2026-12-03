@@ -39,8 +39,7 @@ pub fn check_state_invariants<BS: Blockstore>(
             let ret = address_map.for_each(|key, actor_id| {
                 acc.require(key.protocol() != Protocol::ID, format!("key {key} is an ID address"));
                 acc.require(
-                    // An account-backed genesis root verifier leaves its key mapped to ID 80.
-                    *actor_id >= FIRST_NON_SINGLETON_ADDR || *actor_id == 80,
+                    actor_id >= &FIRST_NON_SINGLETON_ADDR,
                     format!("unexpected singleton ID value {actor_id}"),
                 );
 
