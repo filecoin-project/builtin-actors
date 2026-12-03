@@ -193,40 +193,41 @@ fn create_storage_miner() {
     check_state(&rt);
 }
 
+// Each constructor receives its funding, and both address mappings survive the second creation.
 #[test]
-fn create_multisig_actor() {
+fn create_2_multisig() {
     let rt = construct_runtime();
     construct_and_verify(&rt);
-
-    // Actor creating multisig actor
-    let some_acc_actor = Address::new_id(1234);
-    rt.set_caller(*ACCOUNT_ACTOR_CODE_ID, some_acc_actor);
-
-    // Assign addresses
-    let unique_address = Address::new_actor(b"multisig");
-    rt.new_actor_addr.replace(Some(unique_address));
-
-    // Next id
-    let expected_id = 100;
-    let expected_id_addr = Address::new_id(expected_id);
-    rt.expect_create_actor(*MULTISIG_ACTOR_CODE_ID, expected_id, None);
-
+    rt.set_caller(*ACCOUNT_ACTOR_CODE_ID, Address::new_id(1234));
+    let multisigs = [
+        (FIRST_NON_SINGLETON_ADDR, Address::new_actor(b"multisig-1")),
+        (FIRST_NON_SINGLETON_ADDR + 1, Address::new_actor(b"multisig-2")),
+    ];
     let fake_params = ConstructorParams { network_name: String::from("fake_param") };
-    // Expect a send to the multisig actor constructor
-    rt.expect_send_simple(
-        expected_id_addr,
-        METHOD_CONSTRUCTOR,
-        IpldBlock::serialize_cbor(&fake_params).unwrap(),
-        TokenAmount::zero(),
-        None,
-        ExitCode::OK,
-    );
+    for (id, robust) in multisigs {
+        let funding = TokenAmount::from_atto(100);
+        rt.set_balance(funding.clone());
+        rt.set_received(funding.clone());
+        rt.new_actor_addr.replace(Some(robust));
+        rt.expect_create_actor(*MULTISIG_ACTOR_CODE_ID, id, None);
+        rt.expect_send_simple(
+            Address::new_id(id),
+            METHOD_CONSTRUCTOR,
+            IpldBlock::serialize_cbor(&fake_params).unwrap(),
+            funding,
+            None,
+            ExitCode::OK,
+        );
 
-    // Return should have been successful. Check the returned addresses
-    let exec_ret = exec_and_verify(&rt, *MULTISIG_ACTOR_CODE_ID, &fake_params).unwrap();
-    assert_eq!(unique_address, exec_ret.robust_address, "Robust address does not macth");
-    assert_eq!(expected_id_addr, exec_ret.id_address, "Id address does not match");
-    check_state(&rt);
+        let exec_ret = exec_and_verify(&rt, *MULTISIG_ACTOR_CODE_ID, &fake_params).unwrap();
+        assert_eq!(robust, exec_ret.robust_address);
+        assert_eq!(Address::new_id(id), exec_ret.id_address);
+    }
+
+    let state: State = rt.get_state();
+    for (id, robust) in multisigs {
+        assert_eq!(Some(Address::new_id(id)), state.resolve_address(&rt.store, &robust).unwrap());
+    }
 }
 
 #[test]
