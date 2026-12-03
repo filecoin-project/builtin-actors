@@ -1,4 +1,5 @@
 use fil_actor_miner::testing::check_state_invariants;
+use fil_actors_runtime::reward::DENOM;
 use fil_actors_runtime::runtime::{Runtime, RuntimePolicy};
 use fil_actors_runtime::test_utils::{MockRuntime, expect_abort, expect_abort_contains_message};
 use fvm_shared::address::Address;
@@ -6,6 +7,8 @@ use fvm_shared::clock::ChainEpoch;
 use fvm_shared::consensus::{ConsensusFault, ConsensusFaultType};
 
 use fvm_shared::error::ExitCode;
+
+use test_case::test_case;
 
 mod util;
 
@@ -84,9 +87,9 @@ fn mistargeted_report_rejected() {
     check_state_invariants(rt.policy(), &h.get_state(&rt), rt.store(), &rt.get_balance());
 }
 
-#[test_case::test_case(fil_actor_reward::DENOM; "full weight")]
-#[test_case::test_case(fil_actor_reward::DENOM / 2; "half weight")]
-#[test_case::test_case(0; "zero weight")]
+#[test_case(DENOM; "full weight")]
+#[test_case(DENOM / 2; "half weight")]
+#[test_case(0; "zero weight")]
 fn report_consensus_fault_pays_reward_and_charges_fee(implicit_stream_weight: u64) {
     let (mut h, rt) = setup();
     h.implicit_stream_weight = implicit_stream_weight;

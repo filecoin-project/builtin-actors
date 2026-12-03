@@ -12,7 +12,8 @@ mod serialization {
         SectorNIActivationInfo, SectorOnChainInfo, SectorOnChainInfoFlags, UpgradeSectorQuality,
         UpgradeSectorQualityParams,
     };
-    use fil_actors_runtime::reward::FilterEstimate;
+    use fil_actor_power::ext::miner::DeferredCronEventParams as PowerDeferredCronEventParams;
+    use fil_actors_runtime::reward::{DENOM, FilterEstimate};
     use fvm_ipld_bitfield::BitField;
     use fvm_ipld_bitfield::iter::Ranges;
     use fvm_ipld_encoding::ipld_block::IpldBlock;
@@ -45,7 +46,7 @@ mod serialization {
                         position: BigInt::from(3),
                         velocity: BigInt::from(-4),
                     },
-                    implicit_stream_weight: 1_000_000_000_000_000_000,
+                    implicit_stream_weight: DENOM,
                 },
                 // [byte[dead],[byte[0001],byte[0102]],[byte[0003],byte[0104]],10^18]
                 &hex!("8442dead82420001420102824200034201041b0de0b6b3a7640000")[..],
@@ -57,7 +58,7 @@ mod serialization {
             assert_eq!(encoded.data, expected);
 
             // Power emits this tuple and miner consumes it.
-            let power_params = fil_actor_power::ext::miner::DeferredCronEventParams {
+            let power_params = PowerDeferredCronEventParams {
                 event_payload: params.event_payload.clone(),
                 reward_smoothed: params.reward_smoothed.clone(),
                 quality_adj_power_smoothed: params.quality_adj_power_smoothed.clone(),

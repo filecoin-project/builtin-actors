@@ -9,6 +9,9 @@ pub mod smooth;
 
 pub use smooth::FilterEstimate;
 
+/// The fixed point scale for weights and shares (FIP-0118 2.4.1(4)).
+pub const DENOM: u64 = 1_000_000_000_000_000_000;
+
 #[derive(Clone, Debug, PartialEq, Eq, Serialize_tuple, Deserialize_tuple)]
 pub struct ThisEpochRewardReturn {
     // * Removed this_epoch_reward in v2

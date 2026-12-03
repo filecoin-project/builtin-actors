@@ -1,6 +1,8 @@
 #![allow(clippy::all)]
 
 use fil_actor_miner as miner;
+use fil_actors_runtime::EPOCHS_IN_DAY;
+use fil_actors_runtime::reward::DENOM;
 use fil_actors_runtime::runtime::{DomainSeparationTag, Runtime, RuntimePolicy};
 use fil_actors_runtime::test_utils::*;
 use fvm_ipld_bitfield::BitField;
@@ -12,6 +14,8 @@ use fvm_shared::randomness::Randomness;
 use fvm_shared::sector::RegisteredPoStProof;
 use fvm_shared::sector::RegisteredSealProof;
 
+use test_case::test_case;
+
 mod util;
 
 use fvm_ipld_encoding::ipld_block::IpldBlock;
@@ -22,9 +26,9 @@ use util::*;
 // between pre and prove commit
 const DEFAULT_SECTOR_EXPIRATION: u64 = 220;
 
-#[test_case::test_case(fil_actor_reward::DENOM; "full weight")]
-#[test_case::test_case(fil_actor_reward::DENOM / 2; "half weight")]
-#[test_case::test_case(0; "zero weight")]
+#[test_case(DENOM; "full weight")]
+#[test_case(DENOM / 2; "half weight")]
+#[test_case(0; "zero weight")]
 fn basic_post_and_dispute(implicit_stream_weight: u64) {
     let period_offset = ChainEpoch::from(100);
     let precommit_epoch = ChainEpoch::from(1);
@@ -91,11 +95,10 @@ fn basic_post_and_dispute(implicit_stream_weight: u64) {
         &h.epoch_reward_smooth,
         &h.epoch_qa_power_smooth,
         &pwr.qa,
-        fil_actors_runtime::EPOCHS_IN_DAY * 551 / 100,
+        EPOCHS_IN_DAY * 551 / 100,
     );
     assert!(projected_reward.is_positive());
-    let expected_fee = (projected_reward * implicit_stream_weight)
-        .div_floor(fil_actor_reward::DENOM)
+    let expected_fee = (projected_reward * implicit_stream_weight).div_floor(DENOM)
         + &*miner::BASE_PENALTY_FOR_DISPUTED_WINDOW_POST;
     let expected_result = PoStDisputeResult {
         expected_power_delta: Some(-pwr),

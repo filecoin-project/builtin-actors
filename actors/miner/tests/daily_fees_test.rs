@@ -10,7 +10,7 @@ use fil_actor_miner::{
     pledge_penalty_for_continued_fault, pledge_penalty_for_termination, power_for_sectors,
     qa_power_for_sector, qa_power_max,
 };
-use fil_actors_runtime::reward::FilterEstimate;
+use fil_actors_runtime::reward::{DENOM, FilterEstimate};
 use fil_actors_runtime::test_utils::{MockRuntime, REWARD_ACTOR_CODE_ID};
 use fil_actors_runtime::{BURNT_FUNDS_ACTOR_ADDR, EPOCHS_IN_DAY, REWARD_ACTOR_ADDR};
 
@@ -120,12 +120,12 @@ fn fee_paid_at_deadline() {
     h.check_state(&rt);
 }
 
-#[test_case(true, 1, fil_actor_reward::DENOM; "capped upfront, single sector")]
-#[test_case(true, 55, fil_actor_reward::DENOM; "capped upfront, many sectors")]
-#[test_case(false, 1, fil_actor_reward::DENOM; "capped later, single sector")]
-#[test_case(false, 55, fil_actor_reward::DENOM; "capped later, many sectors")]
+#[test_case(true, 1, DENOM; "capped upfront, single sector")]
+#[test_case(true, 55, DENOM; "capped upfront, many sectors")]
+#[test_case(false, 1, DENOM; "capped later, single sector")]
+#[test_case(false, 55, DENOM; "capped later, many sectors")]
 #[test_case(true, 1, 0; "daily fee cap ignores zero weight")]
-#[test_case(false, 1, fil_actor_reward::DENOM / 2; "daily fee cap ignores half weight")]
+#[test_case(false, 1, DENOM / 2; "daily fee cap ignores half weight")]
 fn test_fee_capped_by_reward(
     capped_upfront: bool,
     num_sectors: usize,

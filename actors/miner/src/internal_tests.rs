@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0, MIT
 
 use super::*;
+use fil_actors_runtime::reward::DENOM;
 use fil_actors_runtime::{EPOCHS_IN_DAY, test_utils::blake2b_256};
 
 #[test]
@@ -194,26 +195,26 @@ fn declared_and_undeclared_fault_penalties_are_linear_over_sector_qa_power_term(
         &reward_estimate,
         &power_estimate,
         &faulty_sector_a_power,
-        fil_actor_reward::DENOM,
+        DENOM,
     );
     let ff_b = pledge_penalty_for_continued_fault(
         &reward_estimate,
         &power_estimate,
         &faulty_sector_b_power,
-        fil_actor_reward::DENOM,
+        DENOM,
     );
     let ff_c = pledge_penalty_for_continued_fault(
         &reward_estimate,
         &power_estimate,
         &faulty_sector_c_power,
-        fil_actor_reward::DENOM,
+        DENOM,
     );
 
     let ff_all = pledge_penalty_for_continued_fault(
         &reward_estimate,
         &power_estimate,
         &total_fault_power,
-        fil_actor_reward::DENOM,
+        DENOM,
     );
 
     // Because we can introduce rounding error between 1 and zero for every penalty calculation

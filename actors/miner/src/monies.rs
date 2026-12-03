@@ -6,7 +6,7 @@ use std::cmp;
 use fil_actors_runtime::EXPECTED_LEADERS_PER_EPOCH;
 use fil_actors_runtime::network::EPOCHS_IN_DAY;
 use fil_actors_runtime::reward::math::PRECISION;
-use fil_actors_runtime::reward::{FilterEstimate, smooth};
+use fil_actors_runtime::reward::{DENOM, FilterEstimate, smooth};
 use fvm_shared::bigint::Integer;
 use fvm_shared::clock::ChainEpoch;
 use fvm_shared::econ::TokenAmount;
@@ -93,8 +93,6 @@ const PLEDGE_SHARE_PERMILLE: u64 = 1000;
 const BASELINE_PLEDGE_PERMILLE: u64 = 700;
 const SIMPLE_PLEDGE_PERMILLE: u64 = PLEDGE_SHARE_PERMILLE - BASELINE_PLEDGE_PERMILLE;
 
-const WEIGHT_DENOM: u64 = 1_000_000_000_000_000_000;
-
 /// The projected block reward a sector would earn over some period.
 /// Also known as "BR(t)".
 /// BR(t) = ProjectedRewardFraction(t) * SectorQualityAdjustedPower
@@ -167,7 +165,7 @@ pub fn pledge_penalty_for_continued_fault(
         qa_sector_power,
         CONTINUED_FAULT_PROJECTION_PERIOD,
     );
-    (reward * implicit_stream_weight).div_floor(WEIGHT_DENOM)
+    (reward * implicit_stream_weight).div_floor(DENOM)
 }
 
 /// This is the SP(t) penalty for a newly faulty sector that has not been declared.
@@ -227,7 +225,7 @@ pub fn pledge_penalty_for_invalid_windowpost(
         INVALID_WINDOW_POST_PROJECTION_PERIOD,
     );
 
-    let scaled_reward = (reward * implicit_stream_weight).div_floor(WEIGHT_DENOM);
+    let scaled_reward = (reward * implicit_stream_weight).div_floor(DENOM);
     scaled_reward + &*BASE_PENALTY_FOR_DISPUTED_WINDOW_POST
 }
 

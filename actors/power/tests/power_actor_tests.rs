@@ -661,7 +661,7 @@ mod cron_tests {
         miner::{DeferredCronEventParams, ON_DEFERRED_CRON_EVENT_METHOD},
         reward::UPDATE_NETWORK_KPI,
     };
-    use fil_actors_runtime::reward::FilterEstimate;
+    use fil_actors_runtime::reward::{DENOM, FilterEstimate};
     use fil_actors_runtime::{CRON_ACTOR_ADDR, REWARD_ACTOR_ADDR, test_utils::CRON_ACTOR_CODE_ID};
     use fvm_shared::bigint::BigInt;
 
@@ -806,7 +806,7 @@ mod cron_tests {
 
     #[test]
     fn forwards_current_implicit_weight_to_all_due_cron_events() {
-        for implicit_stream_weight in [350_000_000_000_000_000, 0] {
+        for implicit_stream_weight in [DENOM / 100 * 35, 0] {
             let (mut h, rt) = setup();
             let miner1 = Address::new_id(101);
             let miner2 = Address::new_id(102);

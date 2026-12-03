@@ -11,7 +11,7 @@ use fil_actor_miner::{
 use fil_actors_runtime::{
     BURNT_FUNDS_ACTOR_ADDR, BatchReturn, STORAGE_MARKET_ACTOR_ADDR, STORAGE_POWER_ACTOR_ADDR,
     SYSTEM_ACTOR_ADDR,
-    reward::FilterEstimate,
+    reward::{DENOM, FilterEstimate},
     runtime::Runtime,
     test_utils::{ACCOUNT_ACTOR_CODE_ID, MockRuntime, expect_abort_contains_message},
 };
@@ -21,6 +21,7 @@ use fvm_shared::{
     METHOD_SEND, MethodNum, bigint::BigInt, econ::TokenAmount, error::ExitCode,
     sector::StoragePower,
 };
+use std::cmp::max;
 use std::collections::HashMap;
 
 mod util;
@@ -29,7 +30,7 @@ use fil_actor_miner::ext::market::{
     ON_MINER_SECTORS_TERMINATE_METHOD, OnMinerSectorsTerminateParams,
 };
 use fil_actor_miner::ext::power::{UPDATE_PLEDGE_TOTAL_METHOD, UpdateClaimedPowerParams};
-use fil_actor_reward::DENOM;
+use fil_actor_power::Method as PowerMethod;
 use fil_actors_runtime::test_utils::POWER_ACTOR_CODE_ID;
 use fvm_ipld_encoding::RawBytes;
 use fvm_ipld_encoding::ipld_block::IpldBlock;
@@ -384,7 +385,7 @@ fn max_termination_fee_returns_correct_results() {
             // With no power, only the pledge-based maximum remains.
             (StoragePower::zero(), pledge_floor.clone()),
             // The fault-fee bound scales, while the pledge-based floor stays fixed.
-            (qa_sector_power.clone(), std::cmp::max(pledge_floor.clone(), fault_fee_bound)),
+            (qa_sector_power.clone(), max(pledge_floor.clone(), fault_fee_bound)),
         ];
 
         for (quality_adj_power, expected) in cases {
@@ -518,7 +519,7 @@ fn termination_cron_uses_implicit_stream_weight() {
                 let power = power_for_sector(h.sector_size, sector);
                 rt.expect_send_simple(
                     STORAGE_POWER_ACTOR_ADDR,
-                    fil_actor_power::Method::UpdateClaimedPower as u64,
+                    PowerMethod::UpdateClaimedPower as u64,
                     IpldBlock::serialize_cbor(&UpdateClaimedPowerParams {
                         raw_byte_delta: -power.raw,
                         quality_adjusted_delta: -power.qa,
@@ -530,7 +531,7 @@ fn termination_cron_uses_implicit_stream_weight() {
                 );
                 rt.expect_send_simple(
                     STORAGE_POWER_ACTOR_ADDR,
-                    fil_actor_power::Method::EnrollCronEvent as u64,
+                    PowerMethod::EnrollCronEvent as u64,
                     IpldBlock::serialize_cbor(&make_deadline_cron_event_params(
                         deadline.last() + rt.policy.wpost_challenge_window,
                     ))

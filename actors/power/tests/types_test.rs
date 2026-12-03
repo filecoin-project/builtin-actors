@@ -6,7 +6,7 @@ mod serialization {
     use fil_actor_power::ext::miner::DeferredCronEventParams;
     use fvm_ipld_encoding::ipld_block::IpldBlock;
 
-    use fil_actors_runtime::reward::FilterEstimate;
+    use fil_actors_runtime::reward::{DENOM, FilterEstimate};
     use fvm_shared::bigint::BigInt;
     use fvm_shared::econ::TokenAmount;
     use fvm_shared::sector::StoragePower;
@@ -54,14 +54,8 @@ mod serialization {
     fn deferred_cron_event_params_append_implicit_stream_weight() {
         let test_cases = [
             (0, &hex!("84420102824200014201028242000342010400")[..]),
-            (
-                500_000_000_000_000_000,
-                &hex!("8442010282420001420102824200034201041b06f05b59d3b20000")[..],
-            ),
-            (
-                1_000_000_000_000_000_000,
-                &hex!("8442010282420001420102824200034201041b0de0b6b3a7640000")[..],
-            ),
+            (DENOM / 2, &hex!("8442010282420001420102824200034201041b06f05b59d3b20000")[..]),
+            (DENOM, &hex!("8442010282420001420102824200034201041b0de0b6b3a7640000")[..]),
         ];
 
         for (implicit_stream_weight, expected_hex) in test_cases {

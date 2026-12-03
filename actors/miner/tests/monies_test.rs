@@ -2,9 +2,8 @@ use fil_actor_miner::{
     TERMINATION_LIFETIME_CAP, expected_reward_for_power, pledge_penalty_for_continued_fault,
     pledge_penalty_for_invalid_windowpost, pledge_penalty_for_termination,
 };
-use fil_actor_reward::DENOM;
 use fil_actors_runtime::network::EPOCHS_IN_DAY;
-use fil_actors_runtime::reward::FilterEstimate;
+use fil_actors_runtime::reward::{DENOM, FilterEstimate};
 use fvm_shared::{
     bigint::{BigInt, Zero},
     econ::TokenAmount,

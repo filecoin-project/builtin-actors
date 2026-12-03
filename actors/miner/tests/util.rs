@@ -7,7 +7,7 @@ use std::ops::Neg;
 
 use anyhow::anyhow;
 use cid::Cid;
-use fil_actors_runtime::reward::FilterEstimate;
+use fil_actors_runtime::reward::{DENOM, FilterEstimate};
 use fil_actors_runtime::runtime::policy_constants::CREATE_MINER_DEPOSIT_POWER;
 use fvm_ipld_amt::Amt;
 use fvm_ipld_bitfield::iter::Ranges;
@@ -213,7 +213,7 @@ impl ActorHarness {
             network_qa_power: pwr.clone(),
             baseline_power: pwr.clone(),
 
-            implicit_stream_weight: fil_actor_reward::DENOM,
+            implicit_stream_weight: DENOM,
             epoch_reward_smooth: FilterEstimate::new(rwd.atto().clone(), BigInt::from(0)),
             epoch_qa_power_smooth: FilterEstimate::new(pwr, BigInt::from(0)),
 
