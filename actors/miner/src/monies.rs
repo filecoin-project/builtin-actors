@@ -6,7 +6,7 @@ use std::cmp;
 use fil_actors_runtime::EXPECTED_LEADERS_PER_EPOCH;
 use fil_actors_runtime::network::EPOCHS_IN_DAY;
 use fil_actors_runtime::reward::math::PRECISION;
-use fil_actors_runtime::reward::{FilterEstimate, smooth};
+use fil_actors_runtime::reward::{DENOM, FilterEstimate, smooth};
 use fvm_shared::bigint::Integer;
 use fvm_shared::clock::ChainEpoch;
 use fvm_shared::econ::TokenAmount;
@@ -157,13 +157,15 @@ pub fn pledge_penalty_for_continued_fault(
     reward_estimate: &FilterEstimate,
     network_qa_power_estimate: &FilterEstimate,
     qa_sector_power: &StoragePower,
+    implicit_stream_weight: u64,
 ) -> TokenAmount {
-    expected_reward_for_power(
+    let reward = expected_reward_for_power(
         reward_estimate,
         network_qa_power_estimate,
         qa_sector_power,
         CONTINUED_FAULT_PROJECTION_PERIOD,
-    )
+    );
+    (reward * implicit_stream_weight).div_floor(DENOM)
 }
 
 /// This is the SP(t) penalty for a newly faulty sector that has not been declared.
@@ -214,13 +216,17 @@ pub fn pledge_penalty_for_invalid_windowpost(
     reward_estimate: &FilterEstimate,
     network_qa_power_estimate: &FilterEstimate,
     qa_sector_power: &StoragePower,
+    implicit_stream_weight: u64,
 ) -> TokenAmount {
-    expected_reward_for_power(
+    let reward = expected_reward_for_power(
         reward_estimate,
         network_qa_power_estimate,
         qa_sector_power,
         INVALID_WINDOW_POST_PROJECTION_PERIOD,
-    ) + &*BASE_PENALTY_FOR_DISPUTED_WINDOW_POST
+    );
+
+    let scaled_reward = (reward * implicit_stream_weight).div_floor(DENOM);
+    scaled_reward + &*BASE_PENALTY_FOR_DISPUTED_WINDOW_POST
 }
 
 /// Computes the PreCommit deposit given sector qa weight and current network conditions.
