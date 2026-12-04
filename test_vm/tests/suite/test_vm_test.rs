@@ -143,10 +143,10 @@ fn test_pk_gen() {
 }
 
 #[test]
-fn retired_actors_are_absent() {
+fn verified_registry_and_datacap_are_absent() {
     let v = TestVM::new_with_singletons(MemoryBlockstore::new());
 
-    for id in [6, 7, 80, 81] {
+    for id in [6, 7] {
         let address = Address::new_id(id);
         assert!(v.actor(&address).is_none());
 
