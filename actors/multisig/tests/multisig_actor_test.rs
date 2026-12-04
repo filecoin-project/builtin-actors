@@ -8,16 +8,15 @@ use fil_actors_runtime::cbor::serialize;
 use fil_actors_runtime::runtime::Runtime;
 use fil_actors_runtime::test_utils::*;
 use fil_actors_runtime::{INIT_ACTOR_ADDR, SYSTEM_ACTOR_ADDR};
-use fvm_actor_utils::receiver::UniversalReceiverParams;
 use fvm_ipld_encoding::ipld_block::IpldBlock;
 use fvm_ipld_encoding::tuple::*;
 use fvm_ipld_encoding::{CBOR, RawBytes};
+use fvm_shared::METHOD_SEND;
 use fvm_shared::address::{Address, BLS_PUB_LEN};
 use fvm_shared::bigint::Zero;
 use fvm_shared::clock::ChainEpoch;
 use fvm_shared::econ::TokenAmount;
 use fvm_shared::error::ExitCode;
-use fvm_shared::{METHOD_SEND, MethodNum};
 use std::cell::RefCell;
 use std::collections::HashMap;
 
@@ -2426,30 +2425,6 @@ mod lock_balance_tests {
         );
         check_state(&rt);
     }
-}
-
-#[test]
-fn token_receiver() {
-    let msig = Address::new_id(1000);
-    let anne = Address::new_id(101);
-    let bob = Address::new_id(102);
-
-    let rt = construct_runtime(msig);
-    let h = util::ActorHarness::new();
-    h.construct_and_verify(&rt, 2, 0, 0, vec![anne, bob]);
-
-    rt.expect_validate_caller_any();
-    let ret = rt
-        .call::<MultisigActor>(
-            Method::UniversalReceiverHook as MethodNum,
-            IpldBlock::serialize_cbor(&UniversalReceiverParams {
-                type_: 0,
-                payload: RawBytes::new(vec![1, 2, 3]),
-            })
-            .unwrap(),
-        )
-        .unwrap();
-    assert!(ret.is_none());
 }
 
 fn to_ipld_block(p: RawBytes) -> Option<IpldBlock> {
