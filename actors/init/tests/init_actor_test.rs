@@ -126,8 +126,6 @@ fn payment_channel_creation_is_forbidden() {
             if caller_code != *EVM_ACTOR_CODE_ID {
                 rt.expect_validate_caller_any();
             }
-            // No address, actor creation, or constructor send is expected. The mock panics
-            // if rejection happens after any of those operations.
             let params = ExecParams {
                 code_cid: *PAYCH_ACTOR_CODE_ID,
                 constructor_params: RawBytes::default(),

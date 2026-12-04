@@ -89,6 +89,7 @@ pub fn placeholder_deploy_test(v: &dyn VM) {
 }
 
 // FIP-0124 prevents a funded account from opening a new payment channel through Init.
+// https://github.com/filecoin-project/FIPs/blob/fc29f93ffedc947c3aebb46b730542df8dc46fac/FIPS/fip-0124.md#L59
 #[vm_test]
 pub fn payment_channel_creation_forbidden_test(v: &dyn VM) {
     let accounts = create_accounts(v, 2, &TokenAmount::from_whole(10));
