@@ -4,7 +4,7 @@ use std::cmp::max;
 use std::{cell::RefCell, collections::HashMap, collections::HashSet};
 
 use cid::Cid;
-use fil_actors_runtime::reward::{FilterEstimate, ThisEpochRewardReturn};
+use fil_actors_runtime::reward::{DENOM, FilterEstimate, ThisEpochRewardReturn};
 
 use fvm_ipld_bitfield::BitField;
 use fvm_ipld_encoding::ipld_block::IpldBlock;
@@ -979,6 +979,7 @@ pub fn expect_query_network_info(rt: &MockRuntime) {
     let current_reward = ThisEpochRewardReturn {
         this_epoch_baseline_power: power,
         this_epoch_reward_smoothed: epoch_reward_smooth,
+        this_epoch_implicit_stream_weight: DENOM,
     };
     rt.expect_send_simple(
         REWARD_ACTOR_ADDR,
