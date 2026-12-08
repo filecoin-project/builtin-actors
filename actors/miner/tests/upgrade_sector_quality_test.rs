@@ -1051,6 +1051,23 @@ fn upgrade_bounds_v1p1_sector_at_ten_year_lifetime() {
     h.check_state(&rt);
 }
 
+/// FIP-0119 test case: `UpgradeSectorQuality` can move a sector at the old five-year ceiling past it.
+#[test]
+fn upgrade_extends_v1p1_sector_past_five_year_lifetime() {
+    let (mut h, rt) = setup_with_proof(RegisteredSealProof::StackedDRG32GiBV1P1);
+    let legacy = commit_legacy_cc_sector(&mut h, &rt);
+    let old_ceiling = legacy.activation + 5 * EPOCHS_IN_YEAR;
+    h.rewrite_sectors(&rt, &[legacy.sector_number], |s| s.expiration = old_ceiling);
+    let legacy = h.get_sector(&rt, legacy.sector_number);
+    rt.set_epoch(old_ceiling - 1);
+
+    let new_expiration = old_ceiling + EPOCHS_IN_YEAR;
+    let upgraded = upgrade_one(&h, &rt, &legacy, Some(new_expiration));
+    assert_full_power_record(&h, &rt, &legacy, &upgraded);
+    assert_eq!(new_expiration, upgraded.expiration);
+    h.check_state(&rt);
+}
+
 #[test]
 fn rejects_unknown_deadline_partition_and_sector() {
     let (mut h, rt) = setup();
