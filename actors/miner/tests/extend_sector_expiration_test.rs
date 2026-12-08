@@ -301,7 +301,7 @@ fn extends_v1p1_sector_to_ten_year_lifetime() {
     let params = h.single_sector_extension(&rt, sector.sector_number, max_expiration);
     expect_abort_contains_message(
         ExitCode::USR_ILLEGAL_ARGUMENT,
-        "past current epoch",
+        &format!("new expiration {max_expiration} cannot be more than"),
         h.extend_sectors2(&rt, params),
     );
     rt.reset();
