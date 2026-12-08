@@ -970,12 +970,9 @@ dependencies = [
 name = "fil_actor_system"
 version = "19.0.1"
 dependencies = [
- "cid",
  "fil_actors_runtime",
- "fvm_ipld_blockstore",
  "fvm_ipld_encoding",
  "fvm_shared",
- "multihash-codetable",
  "num-derive 0.5.1",
  "num-traits",
  "serde",

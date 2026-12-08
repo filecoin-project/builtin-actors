@@ -94,8 +94,7 @@ impl TestVM {
         v.set_circulating_supply(&reward_total + &faucet_total);
 
         // system
-        let sys_st = SystemState::new(&store).unwrap();
-        let sys_head = v.put_store(&sys_st);
+        let sys_head = v.put_store(&SystemState {});
         let sys_value = faucet_total.clone(); // delegate faucet funds to system so we can construct faucet by sending to bls addr
         v.set_actor(
             &SYSTEM_ACTOR_ADDR,
