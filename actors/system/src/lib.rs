@@ -17,7 +17,8 @@ pub enum Method {
     Constructor = METHOD_CONSTRUCTOR,
 }
 
-/// System actor state.
+/// The state root's `ActorTypes` links to the builtin actor manifest.
+/// See [FIP-0123](https://github.com/filecoin-project/FIPs/blob/master/FIPS/fip-0123.md#actortypes).
 #[derive(Default, Deserialize_tuple, Serialize_tuple, Debug, Clone)]
 pub struct State {}
 
