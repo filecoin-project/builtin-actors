@@ -1,17 +1,11 @@
 // Copyright 2019-2022 ChainSafe Systems
 // SPDX-License-Identifier: Apache-2.0, MIT
-use cid::Cid;
-use fvm_ipld_blockstore::Blockstore;
-use fvm_ipld_encoding::CborStore;
 use fvm_ipld_encoding::tuple::*;
 use fvm_shared::METHOD_CONSTRUCTOR;
-use fvm_shared::error::ExitCode;
 use num_derive::FromPrimitive;
 
 use fil_actors_runtime::runtime::{ActorCode, Runtime};
-use fil_actors_runtime::{
-    ActorContext, ActorError, AsActorError, SYSTEM_ACTOR_ADDR, actor_dispatch, actor_error,
-};
+use fil_actors_runtime::{ActorError, SYSTEM_ACTOR_ADDR, actor_dispatch, actor_error};
 
 #[cfg(feature = "fil-actor")]
 fil_actors_runtime::wasm_trampoline!(Actor);
@@ -23,32 +17,10 @@ pub enum Method {
     Constructor = METHOD_CONSTRUCTOR,
 }
 
-/// System actor state.
+/// The state root's `ActorTypes` links to the builtin actor manifest.
+/// See [FIP-0123](https://github.com/filecoin-project/FIPs/blob/master/FIPS/fip-0123.md#actortypes).
 #[derive(Default, Deserialize_tuple, Serialize_tuple, Debug, Clone)]
-pub struct State {
-    // builtin actor registry: Vec<(String, Cid)>
-    pub builtin_actors: Cid,
-}
-
-impl State {
-    pub fn new<BS: Blockstore>(store: &BS) -> Result<Self, ActorError> {
-        let c = store
-            .put_cbor(&Vec::<(String, Cid)>::new(), multihash_codetable::Code::Blake2b256)
-            .context_code(ExitCode::USR_ILLEGAL_STATE, "failed to store system state")?;
-        Ok(Self { builtin_actors: c })
-    }
-
-    pub fn get_builtin_actors<B: Blockstore>(
-        &self,
-        store: &B,
-    ) -> Result<Vec<(String, Cid)>, String> {
-        match store.get_cbor(&self.builtin_actors) {
-            Ok(Some(obj)) => Ok(obj),
-            Ok(None) => Err("failed to load builtin actor registry; not found".to_string()),
-            Err(e) => Err(e.to_string()),
-        }
-    }
-}
+pub struct State {}
 
 /// System actor.
 pub struct Actor;
@@ -58,9 +30,7 @@ impl Actor {
     pub fn constructor(rt: &impl Runtime) -> Result<(), ActorError> {
         rt.validate_immediate_caller_is(std::iter::once(&SYSTEM_ACTOR_ADDR))?;
 
-        let state = State::new(rt.store()).context("failed to construct state")?;
-        rt.create(&state)?;
-        Ok(())
+        rt.create(&State {})
     }
 }
 
@@ -83,6 +53,7 @@ mod tests {
     use fvm_shared::MethodNum;
 
     use fil_actors_runtime::SYSTEM_ACTOR_ADDR;
+    use fil_actors_runtime::runtime::EMPTY_ARR_CID;
     use fil_actors_runtime::test_utils::{MockRuntime, SYSTEM_ACTOR_CODE_ID};
 
     use crate::{Actor, Method, State};
@@ -102,9 +73,10 @@ mod tests {
         rt.expect_validate_caller_addr(vec![SYSTEM_ACTOR_ADDR]);
         rt.set_caller(*SYSTEM_ACTOR_CODE_ID, SYSTEM_ACTOR_ADDR);
         rt.call::<Actor>(Method::Constructor as MethodNum, None).unwrap();
+        rt.verify();
 
+        assert_eq!(*rt.state.borrow(), Some(EMPTY_ARR_CID));
         let state: State = rt.get_state();
-        let builtin_actors = state.get_builtin_actors(&rt.store).unwrap();
-        assert!(builtin_actors.is_empty());
+        assert_eq!(fvm_ipld_encoding::to_vec(&state).unwrap(), [0x80]);
     }
 }
