@@ -1,10 +1,10 @@
 use fil_actor_account::State as AccountState;
 use fil_actor_reward::{Method as RewardMethod, SetWeightRecordsParams, State as RewardState};
 use fil_actors_integration_tests::util::{assert_invariants, check_invariants};
-use fil_actors_runtime::REWARD_ACTOR_ADDR;
 use fil_actors_runtime::runtime::{EMPTY_ARR_CID, Policy};
 use fil_actors_runtime::test_blockstores::MemoryBlockstore;
 use fil_actors_runtime::test_utils::{ACCOUNT_ACTOR_CODE_ID, PAYCH_ACTOR_CODE_ID};
+use fil_actors_runtime::{BURNT_FUNDS_ACTOR_ADDR, REWARD_ACTOR_ADDR};
 use fvm_shared::METHOD_SEND;
 use fvm_shared::address::Address;
 use fvm_shared::econ::TokenAmount;
@@ -140,4 +140,31 @@ fn test_pk_gen() {
     let addrs = pk_addrs_from(6, 1);
     let first_addr_seeded_six = addrs[0];
     assert_ne!(second_addr_seeded_five, first_addr_seeded_six);
+}
+
+#[test]
+fn verified_registry_and_datacap_are_absent() {
+    let v = TestVM::new_with_singletons(MemoryBlockstore::new());
+
+    for id in [6, 7] {
+        let address = Address::new_id(id);
+        assert!(v.actor(&address).is_none());
+
+        let result = v
+            .execute_message(
+                &TEST_FAUCET_ADDR,
+                &address,
+                &TokenAmount::from_atto(1u8),
+                METHOD_SEND,
+                None,
+            )
+            .unwrap();
+
+        assert_eq!(ExitCode::SYS_INVALID_RECEIVER, result.code);
+        assert!(v.actor(&address).is_none());
+    }
+
+    assert!(v.actor(&BURNT_FUNDS_ACTOR_ADDR).is_some());
+
+    assert_invariants(&v, &Policy::default(), None);
 }

@@ -21,12 +21,11 @@ fil_actor_init = { workspace = true }
 fil_actor_cron = { workspace = true }
 fil_actor_account = { workspace = true }
 fil_actor_multisig = { workspace = true }
+fil_actor_paych = { workspace = true }
 fil_actor_reward = { workspace = true }
 fil_actor_power = { workspace = true }
 fil_actor_market = { workspace = true }
-fil_actor_verifreg = { workspace = true }
 fil_actor_miner = { workspace = true }
-fil_actor_datacap = { workspace = true }
 fil_actor_evm = { workspace = true }
 fil_actor_eam = { workspace = true }
 fil_actors_evm_shared = { workspace = true }
@@ -36,8 +35,6 @@ anyhow = { workspace = true }
 cid = { workspace = true }
 alloy-core = { workspace = true }
 frc42_dispatch = { workspace = true }
-frc46_token = { workspace = true }
-fvm_actor_utils = { workspace = true }
 fvm_ipld_bitfield = { workspace = true }
 fvm_ipld_blockstore = { workspace = true }
 fvm_ipld_encoding = { workspace = true }

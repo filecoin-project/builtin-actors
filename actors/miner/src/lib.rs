@@ -1126,6 +1126,7 @@ impl Actor {
                     &epoch_reward.this_epoch_reward_smoothed,
                     &power_total.quality_adj_power_smoothed,
                     &penalised_power.qa,
+                    epoch_reward.this_epoch_implicit_stream_weight,
                 );
 
                 // Calculate the target reward.
@@ -1551,8 +1552,6 @@ impl Actor {
             network_baseline: rew.this_epoch_baseline_power,
             circulating_supply,
             epoch_reward: rew.this_epoch_reward_smoothed,
-            epochs_since_ramp_start: rt.curr_epoch() - pwr.ramp_start_epoch,
-            ramp_duration_epochs: pwr.ramp_duration_epochs,
         };
         activate_new_sector_infos(rt, successful_precommits, sector_spaces, &pledge_inputs, &info)?;
 
@@ -1601,8 +1600,6 @@ impl Actor {
             network_baseline: params.reward_baseline_power,
             circulating_supply: rt.total_fil_circ_supply(),
             epoch_reward: params.reward_smoothed,
-            epochs_since_ramp_start: 0,
-            ramp_duration_epochs: 0,
         };
         activate_new_sector_infos(
             rt,
@@ -1714,8 +1711,6 @@ impl Actor {
             network_baseline: rew.this_epoch_baseline_power,
             circulating_supply,
             epoch_reward: rew.this_epoch_reward_smoothed,
-            epochs_since_ramp_start: rt.curr_epoch() - pwr.ramp_start_epoch,
-            ramp_duration_epochs: pwr.ramp_duration_epochs,
         };
 
         let sector_initial_pledge = pledge_inputs.initial_pledge_for_power(&qa_sector_power);
@@ -1827,13 +1822,15 @@ impl Actor {
         params: MaxTerminationFeeParams,
     ) -> Result<MaxTerminationFeeReturn, ActorError> {
         rt.validate_immediate_caller_accept_any()?;
-        let reward_smoothed = request_current_epoch_block_reward(rt)?.this_epoch_reward_smoothed;
+        let reward = request_current_epoch_block_reward(rt)?;
+        let reward_smoothed = reward.this_epoch_reward_smoothed;
         let quality_adj_power_smoothed =
             request_current_total_power(rt)?.quality_adj_power_smoothed;
         let fault_fee = pledge_penalty_for_continued_fault(
             &reward_smoothed,
             &quality_adj_power_smoothed,
             &params.power,
+            reward.this_epoch_implicit_stream_weight,
         );
 
         let max_fee = pledge_penalty_for_termination(
@@ -2123,8 +2120,6 @@ impl Actor {
             network_baseline: rew.this_epoch_baseline_power,
             circulating_supply: rt.total_fil_circ_supply(),
             epoch_reward: rew.this_epoch_reward_smoothed,
-            epochs_since_ramp_start: curr_epoch - pow.ramp_start_epoch,
-            ramp_duration_epochs: pow.ramp_duration_epochs,
         };
 
         let full_qa_power = qa_power_max(info.sector_size);
@@ -2342,6 +2337,7 @@ impl Actor {
             rt,
             &epoch_reward.this_epoch_reward_smoothed,
             &pwr_total.quality_adj_power_smoothed,
+            epoch_reward.this_epoch_implicit_stream_weight,
         )?;
 
         if more && !had_early_terminations {
@@ -3244,12 +3240,14 @@ impl Actor {
                 rt,
                 &params.reward_smoothed,
                 &params.quality_adj_power_smoothed,
+                params.implicit_stream_weight,
             )?,
             CRON_EVENT_PROCESS_EARLY_TERMINATIONS => {
                 if process_early_terminations(
                     rt,
                     &params.reward_smoothed,
                     &params.quality_adj_power_smoothed,
+                    params.implicit_stream_weight,
                 )? {
                     schedule_early_termination_work(rt)?
                 }
@@ -3946,8 +3944,6 @@ fn update_replica_states<R: Runtime>(
         network_baseline: rew.this_epoch_baseline_power,
         circulating_supply,
         epoch_reward: rew.this_epoch_reward_smoothed,
-        epochs_since_ramp_start: rt.curr_epoch() - pow.ramp_start_epoch,
-        ramp_duration_epochs: pow.ramp_duration_epochs,
     };
 
     // FIP-0118: all sectors get maximum QA power (10x); same for every update in this batch.
@@ -4079,6 +4075,7 @@ fn process_early_terminations(
     rt: &impl Runtime,
     reward_smoothed: &FilterEstimate,
     quality_adj_power_smoothed: &FilterEstimate,
+    implicit_stream_weight: u64,
 ) -> Result<
     bool, // has more
     ActorError,
@@ -4128,6 +4125,7 @@ fn process_early_terminations(
                     reward_smoothed,
                     quality_adj_power_smoothed,
                     &sector_power,
+                    implicit_stream_weight,
                 );
                 total_penalty +=
                     pledge_penalty_for_termination(&sector.initial_pledge, sector_age, &fault_fee);
@@ -4199,6 +4197,7 @@ fn handle_proving_deadline(
     rt: &impl Runtime,
     reward_smoothed: &FilterEstimate,
     quality_adj_power_smoothed: &FilterEstimate,
+    implicit_stream_weight: u64,
 ) -> Result<(), ActorError> {
     let curr_epoch = rt.curr_epoch();
 
@@ -4248,6 +4247,7 @@ fn handle_proving_deadline(
             reward_smoothed,
             quality_adj_power_smoothed,
             &result.previously_faulty_power.qa,
+            implicit_stream_weight,
         );
 
         power_delta_total += &result.power_delta;
@@ -4340,7 +4340,12 @@ fn handle_proving_deadline(
     // handle them at the next epoch.
     if !had_early_terminations && has_early_terminations {
         // First, try to process some of these terminations.
-        if process_early_terminations(rt, reward_smoothed, quality_adj_power_smoothed)? {
+        if process_early_terminations(
+            rt,
+            reward_smoothed,
+            quality_adj_power_smoothed,
+            implicit_stream_weight,
+        )? {
             // If that doesn't work, just defer till the next epoch.
             schedule_early_termination_work(rt)?;
         }
@@ -5331,8 +5336,6 @@ pub fn calculate_create_miner_deposit(rt: &impl Runtime) -> Result<TokenAmount, 
         &rew.this_epoch_reward_smoothed,
         &pwr.quality_adj_power_smoothed,
         &rt.total_fil_circ_supply(),
-        rt.curr_epoch() - pwr.ramp_start_epoch,
-        pwr.ramp_duration_epochs,
     ))
 }
 
@@ -5401,8 +5404,6 @@ struct NetworkPledgeInputs {
     pub network_baseline: StoragePower,
     pub circulating_supply: TokenAmount,
     pub epoch_reward: FilterEstimate,
-    pub epochs_since_ramp_start: i64,
-    pub ramp_duration_epochs: u64,
 }
 
 impl NetworkPledgeInputs {
@@ -5413,8 +5414,6 @@ impl NetworkPledgeInputs {
             &self.epoch_reward,
             &self.network_qap,
             &self.circulating_supply,
-            self.epochs_since_ramp_start,
-            self.ramp_duration_epochs,
         )
     }
 }
