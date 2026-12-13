@@ -35,4 +35,4 @@ jobs:
       sources: '["Cargo.toml"]'
       draft: false
     secrets:
-      UCI_GITHUB_TOKEN: ${{ secrets.UCI_GITHUB_TOKEN }}
+      UCI_GITHUB_TOKEN: ${{ secrets.FILOZZY_TAG_AND_RELEASE_PAT }}
