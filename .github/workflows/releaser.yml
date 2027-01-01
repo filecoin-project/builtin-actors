@@ -15,7 +15,7 @@ concurrency:
 jobs:
   # Create/update a draft release if this is a release creating push event
   draft:
-    uses: filecoin-project/unified-github-workflows/.github/workflows/releaser.yml@dff72e41b8c99c41dc5872fa498555ccfd56f405 # v1.0.46
+    uses: filecoin-project/unified-github-workflows/.github/workflows/releaser.yml@073d430b5e7e826a35596309e2dc0147c95f7152 # v1.0.47
     with:
       sources: '["Cargo.toml"]'
       draft: true
@@ -30,7 +30,7 @@ jobs:
   releaser:
     needs: [draft, upload-release-assets]
     if: fromJSON(needs.draft.outputs.json)['Cargo.toml']
-    uses: filecoin-project/unified-github-workflows/.github/workflows/releaser.yml@dff72e41b8c99c41dc5872fa498555ccfd56f405 # v1.0.46
+    uses: filecoin-project/unified-github-workflows/.github/workflows/releaser.yml@073d430b5e7e826a35596309e2dc0147c95f7152 # v1.0.47
     with:
       sources: '["Cargo.toml"]'
       draft: false
